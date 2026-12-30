@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Doomsday, But Make It Funny</title>
+  <style>
+    :root {
+      --ink: #fff8d8;
+      --night: #10142d;
+      --orange: #ff6b35;
+      --yellow: #ffd166;
+      --pink: #ef476f;
+      --cyan: #06d6a0;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body {
+      display: grid;
+      place-items: center;
+      background: #080a18;
+      font-family: Impact, "Arial Black", sans-serif;
+      color: var(--ink);
+    }
+    #stage {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 72% 30%, rgba(255,209,102,.28), transparent 12%),
+        linear-gradient(180deg, #171d48 0%, #4b1942 58%, #ff7145 100%);
+    }
+    .stars {
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(circle, #fff 0 2px, transparent 3px),
+        radial-gradient(circle, #ffd166 0 1px, transparent 2px);
+      background-size: 137px 137px, 83px 83px;
+      background-position: 12px 20px, 43px 51px;
+      animation: drift 12s linear infinite;
+    }
+    .sun {
+      position: absolute;
+      width: 190px; height: 190px;
+      right: 220px; top: 105px;
+      border-radius: 50%;
+      background: #ffd166;
+      box-shadow: 0 0 60px #ff9f1c, 0 0 140px #ef476f;
+      animation: pulse 1.2s ease-in-out infinite alternate;
+    }
+    .building {
+      position: absolute; bottom: 0;
+      width: 190px; height: 270px;
+      background: #15172b;
+      border: 5px solid #08091a;
+    }
+    .b1 { left: 0; clip-path: polygon(0 25%, 100% 0, 100% 100%, 0 100%); }
+    .b2 { left: 155px; height: 220px; }
+    .b3 { right: 155px; height: 230px; }
+    .b4 { right: 0; height: 300px; clip-path: polygon(0 0, 100% 20%, 100% 100%, 0 100%); }
+    .windows {
+      position: absolute; inset: 35px 20px 20px;
+      background:
+        repeating-linear-gradient(90deg, #ffd166 0 20px, transparent 20px 42px),
+        repeating-linear-gradient(0deg, transparent 0 28px, #ffd166 28px 38px);
+      opacity: .75;
+    }
+    .meteor {
+      position: absolute;
+      width: 125px; height: 125px;
+      border-radius: 50%;
+      right: 380px; top: -150px;
+      background: radial-gradient(circle at 35% 35%, #fff 0 8px, #ffcf48 9px 25px, #ff6b35 26px 52px, #8f1d14 53px);
+      box-shadow: -55px 36px 15px rgba(255,107,53,.55), -100px 65px 25px rgba(255,209,102,.25);
+      opacity: 0;
+      animation: meteor 10s ease-in-out infinite;
+    }
+    .meteor:before {
+      content:""; position:absolute;
+      width: 270px; height: 35px;
+      right: 75px; top: 45px;
+      transform: rotate(30deg);
+      border-radius: 50%;
+      background: linear-gradient(90deg, transparent, rgba(255,209,102,.9), #ef476f);
+      filter: blur(3px);
+    }
+    .person {
+      position: absolute;
+      left: 590px; bottom: 92px;
+      width: 110px; height: 190px;
+      z-index: 4;
+      animation: stumble 10s ease-in-out infinite;
+    }
+    .head {
+      position: absolute; left: 20px; top: 0;
+      width: 70px; height: 70px;
+      border-radius: 50%;
+      background: #ffd0a3;
+      border: 5px solid #08091a;
+    }
+    .hair {
+      position: absolute; left: 14px; top: -8px;
+      width: 82px; height: 38px;
+      border-radius: 60% 50% 20% 20%;
+      background: #08091a;
+      transform: rotate(-8deg);
+    }
+    .body {
+      position:absolute; left: 18px; top: 63px;
+      width: 74px; height: 90px;
+      border-radius: 28px 28px 12px 12px;
+      background: var(--cyan);
+      border: 5px solid #08091a;
+    }
+    .leg {
+      position:absolute; top:145px; width: 25px; height:58px;
+      background:#24324a; border:5px solid #08091a;
+      border-radius: 8px;
+    }
+    .leg.left { left:25px; transform: rotate(8deg); }
+    .leg.right { right:22px; transform: rotate(-8deg); }
+    .arm {
+      position:absolute; width:24px; height:82px;
+      background:#ffd0a3; border:5px solid #08091a;
+      border-radius: 12px; transform-origin: top center;
+    }
+    .arm.left { left: 1px; top: 72px; transform: rotate(42deg); }
+    .arm.right { right: 0; top: 72px; transform: rotate(-42deg); }
+    .caption {
+      position:absolute;
+      z-index: 10;
+      left: 50%; top: 48px;
+      transform: translateX(-50%);
+      width: 1160px;
+      text-align: center;
+      font-size: 72px;
+      line-height: 1;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-shadow: 5px 5px 0 #08091a, 0 0 20px rgba(0,0,0,.6);
+      opacity: 0;
+    }
+    .caption.small { font-size: 58px; }
+    .c1 { animation: show1 10s ease-in-out infinite; }
+    .c2 { animation: show2 10s ease-in-out infinite; }
+    .c3 { animation: show3 10s ease-in-out infinite; }
+    .c4 { animation: show4 10s ease-in-out infinite; }
+    .c5 { animation: show5 10s ease-in-out infinite; }
+    .flash {
+      position:absolute; inset:0; z-index:8;
+      background:white; opacity:0;
+      animation: flash 10s linear infinite;
+    }
+    .punch {
+      position:absolute; z-index:12;
+      left:50%; bottom:55px;
+      transform: translateX(-50%) rotate(-2deg);
+      padding: 14px 24px;
+      border: 6px solid #08091a;
+      border-radius: 18px;
+      background: var(--yellow);
+      color:#111;
+      font-size:38px;
+      text-shadow:none;
+      opacity:0;
+      animation: punch 10s ease-in-out infinite;
+    }
+    @keyframes drift { to { background-position: 149px 157px, 126px 134px; } }
+    @keyframes pulse { to { transform: scale(1.08); filter: brightness(1.18); } }
+    @keyframes meteor {
+      0%,24%,100% { opacity:0; transform:translate(0,0) rotate(0deg); }
+      29% { opacity:1; }
+      48% { opacity:1; transform:translate(-470px,520px) rotate(250deg); }
+      52%,62% { opacity:1; transform:translate(-470px,520px) rotate(250deg) scale(.4); }
+      66%,100% { opacity:0; transform:translate(-470px,520px) rotate(250deg) scale(.1); }
+    }
+    @keyframes stumble {
+      0%,100% { transform:translateX(0) rotate(0); }
+      3%,18% { transform:translateX(-8px) rotate(-2deg); }
+      22%,44% { transform:translateX(10px) rotate(4deg); }
+      48%,64% { transform:translateX(-20px) translateY(-8px) rotate(-8deg); }
+      68%,84% { transform:translateX(0) translateY(0) rotate(0); }
+      88%,96% { transform:translateX(12px) rotate(3deg); }
+    }
+    @keyframes show1 {
+      0%,19% { opacity:1; transform:translateX(-50%) scale(1); }
+      22%,100% { opacity:0; transform:translateX(-50%) scale(.9); }
+    }
+    @keyframes show2 {
+      0%,20% { opacity:0; }
+      22%,39% { opacity:1; transform:translateX(-50%) scale(1); }
+      42%,100% { opacity:0; }
+    }
+    @keyframes show3 {
+      0%,41% { opacity:0; }
+      44%,59% { opacity:1; }
+      62%,100% { opacity:0; }
+    }
+    @keyframes show4 {
+      0%,62% { opacity:0; }
+      65%,79% { opacity:1; }
+      82%,100% { opacity:0; }
+    }
+    @keyframes show5 {
+      0%,82% { opacity:0; transform:translateX(-50%) scale(.8); }
+      86%,96% { opacity:1; transform:translateX(-50%) scale(1.05) rotate(-1deg); }
+      100% { opacity:0; }
+    }
+    @keyframes flash {
+      0%,48%,52%,100% { opacity:0; }
+      49% { opacity:.9; }
+      50% { opacity:.2; }
+    }
+    @keyframes punch {
+      0%,62% { opacity:0; transform:translateX(-50%) rotate(-2deg) scale(.8); }
+      66%,78% { opacity:1; transform:translateX(-50%) rotate(-2deg) scale(1.08); }
+      82%,100% { opacity:0; }
+    }
+  </style>
+</head>
+<body>
+  <main id="stage">
+    <div class="stars"></div>
+    <div class="sun"></div>
+    <div class="meteor"></div>
+    <div class="building b1"><div class="windows"></div></div>
+    <div class="building b2"><div class="windows"></div></div>
+    <div class="building b3"><div class="windows"></div></div>
+    <div class="building b4"><div class="windows"></div></div>
+    <div class="person">
+      <div class="arm left"></div><div class="arm right"></div>
+      <div class="body"></div>
+      <div class="leg left"></div><div class="leg right"></div>
+      <div class="head"><div class="hair"></div></div>
+    </div>
+    <div class="caption c1">SCIENTISTS: DOOMSDAY IS COMING</div>
+    <div class="caption c2 small">THE METEOR: “FINAL NOTICE”</div>
+    <div class="caption c3 small">ME: CHECKING IF IT’S COVERED BY WARRANTY</div>
+    <div class="caption c4">ABSOLUTELY NOT, DWIGHT.</div>
+    <div class="caption c5">THE APOCALYPSE<br>HAS BAD CUSTOMER SUPPORT</div>
+    <div class="punch">IT GAVE US 2 BUSINESS DAYS.</div>
+    <div class="flash"></div>
+  </main>
+</body>
+</html>
